@@ -1,0 +1,25 @@
+name: Security
+
+on: push
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Código e dependências
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+      # Imagem Docker
+      - run: docker build -t cofre-senhas:scan .   # ajuste se o Dockerfile não estiver na raiz
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: cofre-senhas:scan
+          severity: HIGH,CRITICAL
+          exit-code: "0"
