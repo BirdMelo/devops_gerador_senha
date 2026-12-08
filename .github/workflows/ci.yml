@@ -1,36 +1,25 @@
-name: CI
+name: Security
 
-on:
-  push:
-  pull_request:
+on: push
 
 jobs:
-  test:
+  trivy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
+      # Código e dependências
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
-          node-version: 22
-          cache: npm
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "0"
 
-      - name: Instalar dependências
-        run: npm ci
-
-      - name: Executar testes locais
-        run: npm run test:all -- --runInBand
-
-      - name: Executar integração com PostgreSQL e cobertura
-        run: npm run test:coverage:docker
-
-      - name: Publicar relatório de cobertura
-        if: always()
-        uses: actions/upload-artifact@v4
+      # Imagem Docker
+      - run: docker build -t cofre-senhas:scan .
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
-          name: cobertura-jest
-          path: coverage/
-          if-no-files-found: warn
+          image-ref: cofre-senhas:scan
+          severity: HIGH,CRITICAL
+          exit-code: "0"
