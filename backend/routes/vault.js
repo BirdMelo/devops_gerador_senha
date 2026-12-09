@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { AuditorCofre, GeradorSenha, Senha } from "../models.js";
 import { exigirSessao } from "../middleware/sessao.js";
+import { log } from "../logger.js";
 
 const router = Router();
 router.use(exigirSessao);
@@ -66,7 +67,10 @@ router.get("/", async (req, res) => {
       .map(paraResposta);
     res.json(lista);
   } catch (error) {
-    console.error("Não foi possível carregar o cofre:", error.message);
+    // Envia falhas do cofre em JSON para facilitar a consulta no Loki.
+    log("error", "Não foi possível carregar o cofre", {
+      error: error.message,
+    });
     res.status(500).json({
       erro: "Não foi possível descriptografar uma senha do cofre. Verifique a chave de criptografia configurada.",
     });

@@ -1,0 +1,11 @@
+# Coleta as métricas da API a cada 15 segundos.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: password-generator
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - app:3000
